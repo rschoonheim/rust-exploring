@@ -1,5 +1,8 @@
+mod user;
+
 fn main() {
     variable_ownership_move();
+    user::struct_ownership();
 }
 
 /**
