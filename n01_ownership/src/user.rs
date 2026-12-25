@@ -23,15 +23,18 @@ impl Display for User {
 }
 
 
-pub fn struct_ownership() {
+pub fn struct_ownership_single_thread() {
 
-    println!("\n\nStruct Ownership\n");
-
+    println!("\n\nStruct Ownership single thread:\n");
     let mut user_a = User::new(String::from("Bob"), 30);
 
-    // When updating the age of user_a, the ownership of the struct is borrowed
-    // mutably by the update_age method. This means that user_a can no longer be
-    // used to access the struct until the update_age method has finished executing.
+    // When calling `update_age` method, the ownership of the struct is borrowed
+    // mutably by the function. This means that `user_a` can no longer be used to
+    // access the struct until the `update_age` method has finished executing.
+    //
+    // `&self` is a reference to the struct, meaning that there is no additional
+    // stack entry created for accessing the struct. `&self` is a pointer to the
+    // stack entry of the struct.
     //
     user_a.update_age(31);
 
@@ -39,5 +42,44 @@ pub fn struct_ownership() {
     // to user_a, and it can be used again.
     //
     println!("after update user_a: {}\nstack: {:p}\nheap: {:p}\n", user_a, &user_a, &*user_a.name);
+}
 
+pub fn struct_ownership_multi_thread() {
+    println!("\n\nStruct Ownership multi thread:\n");
+
+    let mut user_a = User::new(String::from("Bob"), 30);
+
+    println!(
+        "Main thread: {}\nstack: {:p}\nheap: {:p}\n",
+        user_a, &user_a, user_a.name.as_ptr()
+    );
+
+    // Scope is used to ensure that ownership of the `user_a` struct is not moved
+    // to the worker thread. Instead, the worker thread borrows the struct mutably.
+    //
+    // When no scope is used, the ownership of the `user_a` struct is moved to
+    // the worker thread, resulting in a `drop` of the struct when the lifetime
+    // of the thread ends.
+    //
+    std::thread::scope(|scope| {
+        // Spawning a worker thread that borrows
+        // the `user_a` struct mutably.
+        //
+        scope.spawn(|| {
+            user_a.update_age(31);
+
+            println!(
+                "Worker thread: {}\nstack: {:p}\nheap: {:p}\n",
+                user_a, &user_a, user_a.name.as_ptr()
+            );
+        });
+    });
+
+    // When the scope ends, the ownership of the `user_a` struct is
+    // returned back to the main thread, and we can access it again.
+    //
+    println!(
+        "Main thread after update: {}\nstack: {:p}\nheap: {:p}\n",
+        user_a, &user_a, user_a.name.as_ptr()
+    );
 }

@@ -2,7 +2,8 @@ mod user;
 
 fn main() {
     variable_ownership_move();
-    user::struct_ownership();
+    user::struct_ownership_single_thread();
+    user::struct_ownership_multi_thread();
 }
 
 /**
