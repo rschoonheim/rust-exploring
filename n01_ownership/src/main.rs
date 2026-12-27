@@ -1,9 +1,59 @@
 mod user;
 
 fn main() {
+    stack_value();
     variable_ownership_move();
     user::struct_ownership_single_thread();
     user::struct_ownership_multi_thread();
+
+    variable_ownership_fn();
+}
+
+fn stack_value()
+{
+    println!("\n\nstack_value function:\n");
+
+    let stack_value: u8 = 10;
+    println!("u8 value: {}\nstack: {:p}\nheap: {:p}\n", stack_value, &stack_value, &stack_value);
+
+    let stack_value2: u8 = stack_value;
+    println!("u8 value: {}\nstack: {:p}\nheap: {:p}\n", stack_value2, &stack_value2, &stack_value2);
+
+    let string_value: String = String::from("Hello, world!");
+    println!("String value: {}\nstack: {:p}\nheap: {:p}\n", string_value, &string_value, &*string_value);
+}
+
+fn variable_ownership_fn()
+{
+    println!("\n\nvariable_ownership_fn function:\n");
+
+    let a = String::from("Hello, A!");
+    let b = String::from("Hello, B!");
+    let mut c = String::from("Hello, C!");
+
+    example_fn(
+        a,      // Moving `a` into the function
+        &b,     // Borrowing `b` immutably
+        &mut c  // Borrowing `c` mutably
+    );
+
+    // println!("a: {}\nstack: {:p}\nheap: {:p}\n", a, &a, &*a);
+    //
+    // Accessing `a` in println! would result in a compile-time error because `a`
+    // has been moved into the function and is no longer valid in this scope.
+    //
+
+    println!("b: {}\nstack: {:p}\nheap: {:p}\n", b, &b, &*b);
+}
+
+fn example_fn(
+    a: String,
+    b: &String,
+    c: &mut String,
+) {
+    println!("a: {}\nstack: {:p}\nheap: {:p}\n", a, &a, &*a);
+    println!("b: {}\nstack: {:p}\nheap: {:p}\n", b, &b, &**b);
+    println!("c: {}\nstack: {:p}\nheap: {:p}\n", c, &c, &**c);
 }
 
 /**

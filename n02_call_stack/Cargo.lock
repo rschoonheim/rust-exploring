@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "exploring"
+name = "n02_call_stack"
 version = "0.1.0"
