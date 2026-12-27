@@ -75,6 +75,28 @@ fn main() {
 
     let b_address_heap = &*b as *const str;
     println!("b: {}\nstack: {:p}\nheap: {:p}\n", b, &b, b_address_heap);
+
+    // Variable `c` is a reference to a String instance returned by a function.
+    //
+    println!("\nC Variable:\n");
+    let c = return_value_by_reference();
+    println!("Size of &str instance with values: {} bytes", size_of_val(&c));
+    let c_address_heap = &*c as *const str;
+    println!("c: {}\nstack: {:p}\nheap: {:p}\n", c, &c, c_address_heap);
+
+    // Variable `d` is a direct value returned by a function.
+    //
+    let d = direct_value_return();
+    println!("Size of i32 instance with values: {} bytes", size_of_val(&d));
+    println!("d: {}\nstack: {:p}\nheap: (not a Pointer, direct value location) {:p}\n", d, &d, &d);
+}
+
+fn direct_value_return() -> i32 {
+    42
+}
+
+fn return_value_by_reference() -> &'static str {
+    "Hello, World!"
 }
 
 
